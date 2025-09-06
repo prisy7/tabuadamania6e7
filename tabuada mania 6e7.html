@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabuada Mania: 6 e 7</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header {
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #2575fc;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            color: #6a11cb;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+        
+        .score, .lives, .combo {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .game-area {
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .question {
+            font-size: 2.8rem;
+            color: #2575fc;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .option {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .feedback {
+            font-size: 1.5rem;
+            margin: 15px 0;
+            min-height: 40px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .correct {
+            color: #2e7d32;
+            background-color: #e8f5e9;
+            animation: pulse 0.5s;
+        }
+        
+        .incorrect {
+            color: #c62828;
+            background-color: #ffebee;
+            animation: shake 0.5s;
+        }
+        
+        .combo-alert {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffeb3b;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .progress-bar {
+            height: 15px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        #game-screen {
+            display: block;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin: 15px 5px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .heart {
+            color: #ff5252;
+            font-size: 1.5rem;
+            margin: 0 2px;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+            100% { transform: translateX(0); }
+        }
+        
+        @keyframes combo {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .question {
+                font-size: 2.2rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Tabuada Mania</h1>
+            <div class="subtitle">Domine as tabuadas do 6 e 7!</div>
+        </div>
+        
+        <!-- Tela de Jogo -->
+        <div id="game-screen" class="screen">
+            <div class="stats">
+                <div class="score">Pontuação: <span id="score">0</span></div>
+                <div class="lives">Vidas: <span id="lives">❤️❤️❤️</span></div>
+                <div class="combo">Combo: <span id="combo">0</span></div>
+            </div>
+            
+            <div class="progress-bar">
+                <div id="progress" class="progress"></div>
+            </div>
+            
+            <div class="game-area">
+                <div id="question" class="question">6 x 7 = ?</div>
+                
+                <div class="options">
+                    <div class="option" data-value="0">42</div>
+                    <div class="option" data-value="1">48</div>
+                    <div class="option" data-value="2">36</div>
+                    <div class="option" data-value="3">45</div>
+                </div>
+                
+                <div id="feedback" class="feedback"></div>
+                <div id="combo-alert" class="combo-alert"></div>
+            </div>
+            
+            <button id="pause-btn" class="btn">Pausar</button>
+        </div>
+        
+        <!-- Tela de Game Over -->
+        <div id="gameover-screen" class="screen">
+            <h2>Fim de Jogo!</h2>
+            <div class="question">Sua pontuação final: <span id="final-score">0</span></div>
+            <div class="feedback">Acertos: <span id="correct-answers">0</span>/<span id="total-questions">0</span></div>
+            <div id="performance-message" class="feedback"></div>
+            <button id="restart-btn" class="btn">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        // Elementos do DOM
+        const gameScreen = document.getElementById('game-screen');
+        const gameoverScreen = document.getElementById('gameover-screen');
+        const questionElement = document.getElementById('question');
+        const scoreElement = document.getElementById('score');
+        const livesElement = document.getElementById('lives');
+        const comboElement = document.getElementById('combo');
+        const feedbackElement = document.getElementById('feedback');
+        const comboAlert = document.getElementById('combo-alert');
+        const progressBar = document.getElementById('progress');
+        const finalScoreElement = document.getElementById('final-score');
+        const correctAnswersElement = document.getElementById('correct-answers');
+        const totalQuestionsElement = document.getElementById('total-questions');
+        const performanceMessage = document.getElementById('performance-message');
+        const options = document.querySelectorAll('.option');
+        const pauseBtn = document.getElementById('pause-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        
+        // Variáveis do jogo
+        let score = 0;
+        let lives = 3;
+        let combo = 0;
+        let correctAnswers = 0;
+        let totalQuestions = 0;
+        let currentQuestion;
+        let gameActive = true;
+        let questionsAnswered = 0;
+        let questionsPerLevel = 10;
+        
+        // Iniciar o jogo
+        startGame();
+        
+        // Adicionar event listeners
+        options.forEach(option => {
+            option.addEventListener('click', () => {
+                if (gameActive) {
+                    checkAnswer(parseInt(option.dataset.value));
+                }
+            });
+        });
+        
+        restartBtn.addEventListener('click', startGame);
+        pauseBtn.addEventListener('click', togglePause);
+        
+        function startGame() {
+            // Reiniciar variáveis do jogo
+            score = 0;
+            lives = 3;
+            combo = 0;
+            correctAnswers = 0;
+            totalQuestions = 0;
+            questionsAnswered = 0;
+            gameActive = true;
+            
+            // Atualizar a interface
+            scoreElement.textContent = score;
+            livesElement.innerHTML = '❤️❤️❤️';
+            comboElement.textContent = combo;
+            progressBar.style.width = '0%';
+            
+            // Mostrar tela de jogo e esconder tela de game over
+            gameScreen.style.display = 'block';
+            gameoverScreen.style.display = 'none';
+            
+            // Iniciar a primeira pergunta
+            nextQuestion();
+        }
+        
+        function nextQuestion() {
+            // Esconder feedback
+            feedbackElement.textContent = '';
+            feedbackElement.className = 'feedback';
+            
+            // Gerar nova pergunta
+            currentQuestion = generateQuestion();
+            questionElement.textContent = currentQuestion.text;
+            
+            // Mostrar opções de resposta
+            options.forEach((option, index) => {
+                option.textContent = currentQuestion.options[index];
+                option.style.pointerEvents = 'auto';
+                option.style.opacity = '1';
+            });
+            
+            totalQuestions++;
+            questionsAnswered++;
+            
+            // Atualizar barra de progresso
+            updateProgressBar();
+        }
+        
+        function generateQuestion() {
+            // Escolher aleatoriamente entre as tabuadas do 6 e 7
+            const table = Math.random() > 0.5 ? 6 : 7;
+            const multiplier = Math.floor(Math.random() * 10) + 1; // 1 a 10
+            
+            const correctAnswer = table * multiplier;
+            
+            // Gerar opções de resposta
+            let options = [correctAnswer];
+            
+            // Adicionar respostas incorretas
+            while (options.length < 4) {
+                let wrongAnswer;
+                
+                // 70% de chance de ser um valor próximo
+                if (Math.random() > 0.3) {
+                    let offset = Math.floor(Math.random() * 5) + 1;
+                    if (Math.random() > 0.5) offset = -offset;
+                    wrongAnswer = correctAnswer + offset;
+                } else {
+                    // Valor aleatório
+                    wrongAnswer = Math.floor(Math.random() * 70) + 1;
+                }
+                
+                // Garantir que não seja negativo, não seja repetido e não seja a resposta correta
+                if (wrongAnswer > 0 && !options.includes(wrongAnswer) && wrongAnswer !== correctAnswer) {
+                    options.push(wrongAnswer);
+                }
+            }
+            
+            // Embaralhar opções
+            options = shuffleArray(options);
+            
+            return {
+                text: `${table} × ${multiplier} = ?`,
+                answer: correctAnswer,
+                options: options
+            };
+        }
+        
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        function checkAnswer(selectedIndex) {
+            const selectedValue = parseInt(currentQuestion.options[selectedIndex]);
+            const isCorrect = selectedValue === currentQuestion.answer;
+            
+            // Desabilitar cliques nas opções
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            if (isCorrect) {
+                // Resposta correta
+                feedbackElement.textContent = 'Correto! +10 pontos 🎉';
+                feedbackElement.className = 'feedback correct';
+                options[selectedIndex].style.background = 'linear-gradient(135deg, #00b09b, #96c93d)';
+                
+                // Atualizar pontuação e combo
+                score += 10;
+                combo++;
+                
+                // Bônus de combo
+                if (combo >= 3) {
+                    const comboBonus = combo * 5;
+                    score += comboBonus;
+                    comboAlert.textContent = `Combo ${combo}! +${comboBonus} pontos extras!`;
+                    comboAlert.style.animation = 'combo 1s forwards';
+                    setTimeout(() => {
+                        comboAlert.style.animation = 'none';
+                    }, 1000);
+                }
+                
+                correctAnswers++;
+            } else {
+                // Resposta incorreta
+                feedbackElement.textContent = `Incorreto! A resposta era ${currentQuestion.answer}.`;
+                feedbackElement.className = 'feedback incorrect';
+                options[selectedIndex].style.background = 'linear-gradient(135deg, #ff416c, #ff4b2b)';
+                
+                // Destacar a resposta correta
+                const correctIndex = currentQuestion.options.indexOf(currentQuestion.answer);
+                options[correctIndex].style.background = 'linear-gradient(135deg, #00b09b, #96c93d)';
+                
+                // Resetar combo e perder vida
+                combo = 0;
+                lives--;
+                
+                // Atualizar vidas
+                updateLives();
+                
+                // Verificar se o jogo acabou
+                if (lives <= 0) {
+                    endGame();
+                    return;
+                }
+            }
+            
+            // Atualizar interface
+            scoreElement.textContent = score;
+            comboElement.textContent = combo;
+            
+            // Próxima pergunta após um breve delay
+            setTimeout(nextQuestion, 1500);
+        }
+        
+        function updateLives() {
+            let livesHTML = '';
+            for (let i = 0; i < 3; i++) {
+                livesHTML += i < lives ? '❤️' : '♡';
+            }
+            livesElement.innerHTML = livesHTML;
+        }
+        
+        function updateProgressBar() {
+            const progress = (questionsAnswered / questionsPerLevel) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+        
+        function endGame() {
+            gameActive = false;
+            
+            // Atualizar estatísticas finais
+            finalScoreElement.textContent = score;
+            correctAnswersElement.textContent = correctAnswers;
+            totalQuestionsElement.textContent = totalQuestions;
+            
+            // Mensagem de desempenho
+            const accuracy = (correctAnswers / totalQuestions) * 100;
+            if (accuracy >= 90) {
+                performanceMessage.textContent = 'Desempenho incrível! Você domina as tabuadas!';
+                performanceMessage.style.color = '#2e7d32';
+            } else if (accuracy >= 70) {
+                performanceMessage.textContent = 'Bom trabalho! Continue praticando!';
+                performanceMessage.style.color = '#ff9800';
+            } else {
+                performanceMessage.textContent = 'Continue praticando, você vai melhorar!';
+                performanceMessage.style.color = '#c62828';
+            }
+            
+            // Mostrar tela de game over
+            gameScreen.style.display = 'none';
+            gameoverScreen.style.display = 'block';
+        }
+        
+        function togglePause() {
+            gameActive = !gameActive;
+            if (gameActive) {
+                pauseBtn.textContent = 'Pausar';
+                options.forEach(option => {
+                    option.style.pointerEvents = 'auto';
+                });
+            } else {
+                pauseBtn.textContent = 'Continuar';
+                options.forEach(option => {
+                    option.style.pointerEvents = 'none';
+                });
+            }
+        }
+    </script>
+</body>
+</html>
